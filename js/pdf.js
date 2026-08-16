@@ -116,7 +116,7 @@ const PDFExport = (() => {
     }
 
     // Word-ending bars — thicker line drawn on top of the relevant edge.
-    doc.setLineWidth(1.2);
+    doc.setLineWidth(0.6);
     doc.setDrawColor(lineRGB.r, lineRGB.g, lineRGB.b);
     for (const key of Object.keys(State.bars)) {
       const [colStr, rowStr, side] = key.split(',');
