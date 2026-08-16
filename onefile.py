@@ -10,15 +10,16 @@ OUTPUT_SHTML = "vibe_crosswords.shtml"
 # Simply list the exact files you want to bundle into the HTML
 FILES_TO_INLINE = [
     "css/styles.css",
+    "vendor/jspdf.umd.min.js",
+    "js/state.js",
+    "js/grid.js",
+    "js/words.js",
     "js/arrows.js",
     "js/edges.js",
-    "js/grid.js",
-    "js/main.js",
     "js/pdf.js",
     "js/serialiser.js",
-    "js/state.js",
     "js/ui.js",
-    "js/words.js",
+    "js/main.js",
 ]
 
 # ==========================================
@@ -33,8 +34,7 @@ for filename in FILES_TO_INLINE:
     try:
         if filename.endswith('.css'):
             with open(filename, 'r', encoding='utf-8') as f:
-                # Find the exact link tag and replace it with a style block
-                target_tag = f'<link rel="stylesheet" href="{filename}">'
+                target_tag = f'<link rel="stylesheet" href="{filename}" />'
                 new_tag = f'<style>\n{f.read()}\n</style>'
                 html_content = html_content.replace(target_tag, new_tag)
                 
