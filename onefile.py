@@ -11,6 +11,7 @@ OUTPUT_SHTML = "vibe_crosswords.shtml"
 FILES_TO_INLINE = [
     "css/styles.css",
     "js/arrows.js",
+    "js/edges.js",
     "js/grid.js",
     "js/main.js",
     "js/pdf.js",

@@ -115,6 +115,19 @@ const PDFExport = (() => {
       }
     }
 
+    // Word-ending bars — thicker line drawn on top of the relevant edge.
+    doc.setLineWidth(1.2);
+    doc.setDrawColor(lineRGB.r, lineRGB.g, lineRGB.b);
+    for (const key of Object.keys(State.bars)) {
+      const [colStr, rowStr, side] = key.split(',');
+      const bCol = parseInt(colStr, 10);
+      const bRow = parseInt(rowStr, 10);
+      const bx = startX + bCol * cell;
+      const by = startY + bRow * cell;
+      if (side === 'right')  doc.line(bx + cell, by, bx + cell, by + cell);
+      if (side === 'bottom') doc.line(bx, by + cell, bx + cell, by + cell);
+    }
+
     // Outer border emphasis
     doc.setLineWidth(0.6);
     doc.setDrawColor(lineRGB.r, lineRGB.g, lineRGB.b);

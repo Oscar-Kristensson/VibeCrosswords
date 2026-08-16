@@ -243,6 +243,12 @@ html, body {
 .cell-arrow.pos-BL { bottom: 1px; left: 1px; }
 .cell-arrow.pos-BR { bottom: 1px; right: 1px; }
 
+/* ─── Word-ending bars ──────────────────────────────────── */
+.cell.bar-right  { border-right:  2px solid var(--c-border); }
+.cell.bar-bottom { border-bottom: 2px solid var(--c-border); }
+.cell.bar-left   { border-left:   2px solid var(--c-border); }
+.cell.bar-top    { border-top:    2px solid var(--c-border); }
+
 /* ─── Word panel ────────────────────────────────────────── */
 .word-panel {
   width: var(--panel-w);
@@ -584,6 +590,11 @@ fieldset label input[type="color"] {
 
 /* ─── Arrow mode cursor ─────────────────────────────────── */
 body.arrow-mode .crossword-grid .cell {
+  cursor: crosshair;
+}
+
+/* ─── Bar mode cursor ───────────────────────────────────── */
+body.bar-mode .crossword-grid .cell {
   cursor: crosshair;
 }
 

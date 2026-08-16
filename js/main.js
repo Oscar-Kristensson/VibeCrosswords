@@ -16,6 +16,7 @@
   Grid.render();
   Words.renderList();
   Arrows.init();
+  Edges.init();   // ADDED
   UI.init();
 
   // Re-render grid (for scaling) on window resize.

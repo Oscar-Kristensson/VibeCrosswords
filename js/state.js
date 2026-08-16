@@ -37,6 +37,15 @@ const State = (() => {
     arrows: {},
 
     /**
+     * bars: sparse map keyed "col,row,side" where side is 'right'|'bottom'.
+     * A bar marks a thick divider on that edge of the cell, without blocking
+     * either cell. Canonical form only — the left edge of a cell is represented
+     * as the 'right' bar of its left neighbour, and the top edge as the
+     * 'bottom' bar of its neighbour above.
+     */
+    bars: {},
+
+    /**
      * words: array of word entry objects
      * {
      *   id, direction: 'across'|'down',
@@ -78,6 +87,23 @@ const State = (() => {
     }
   }
 
+  function getBar(col, row, side) {
+  return !!_state.bars[`${col},${row},${side}`];
+  }
+
+  function setBar(col, row, side, on) {
+    const key = `${col},${row},${side}`;
+    if (on) {
+      _state.bars[key] = true;
+    } else {
+      delete _state.bars[key];
+    }
+  }
+
+  function toggleBar(col, row, side) {
+    setBar(col, row, side, !getBar(col, row, side));
+  }
+
   function nextId() {
     return _state._nextId++;
   }
@@ -89,6 +115,7 @@ const State = (() => {
     _state.height  = height;
     _state.cells   = {};
     _state.arrows  = {};
+    _state.bars    = {};   // ADDED
     _state.words   = [];
     _state._nextId = 1;
   }
@@ -97,12 +124,13 @@ const State = (() => {
 
   function toJSON() {
     return JSON.stringify({
-      version:  3,
+      version:  4,                      // CHANGED from 3
       width:    _state.width,
       height:   _state.height,
       settings: { ..._state.settings },
       cells:    { ..._state.cells },
       arrows:   { ..._state.arrows },
+      bars:     { ..._state.bars },     // ADDED
       words:    _state.words.map(w => ({ ...w })),
       _nextId:  _state._nextId,
     }, null, 2);
@@ -123,6 +151,7 @@ const State = (() => {
     _state.height   = d.height   || 12;
     _state.settings = { ..._state.settings, ...(d.settings || {}) };
     _state.arrows   = d.arrows || {};
+    _state.bars     = d.bars   || {};   // ADDED — defaults to empty for old files
     _state.words    = (d.words  || []).map(w => ({ ...w }));
     _state._nextId  = d._nextId || (_state.words.length + 1);
 
@@ -157,10 +186,12 @@ const State = (() => {
     get settings() { return _state.settings; },
     get cells()    { return _state.cells; },
     get arrows()   { return _state.arrows; },
+    get bars()     { return _state.bars; },   // ADDED
     get words()    { return _state.words; },
 
     getCell, setCell, clearCell,
     getArrow, setArrow,
+    getBar, setBar, toggleBar,               // ADDED
     nextId,
     resetGrid,
     toJSON, fromJSON,

@@ -18,9 +18,20 @@ const Grid = (() => {
   // PDFs and on-screen rendering both derive font size the same way.
   const REFERENCE_CELL_PX = 56;
 
+
+  let barModeActive = false;
+  let onCellBarClick = null; // callback(col,row,side) set by edges.js
+
   let arrowModeActive = false;
   let onCellArrowClick = null; // callback(col,row,clientX,clientY) set by arrows.js
   let onEmptyCellDblClick = null; // callback(col,row) set by ui.js (auto-add word entry)
+
+  function setBarMode(active) {
+    barModeActive = active;
+    document.body.classList.toggle('bar-mode', active);
+  }
+
+  function setBarClickHandler(fn) { onCellBarClick = fn; }
 
   function setArrowMode(active) {
     arrowModeActive = active;
@@ -118,6 +129,14 @@ const Grid = (() => {
       div.appendChild(renderArrowSVG(arrow));
     }
 
+    // Bar overlay — a cell only "owns" its right/bottom bar; left/top bars
+    // belong to the neighbouring cell's right/bottom.
+    if (State.getBar(col, row, 'right'))  div.classList.add('bar-right');
+    if (State.getBar(col, row, 'bottom')) div.classList.add('bar-bottom');
+    if (col > 0 && State.getBar(col - 1, row, 'right'))  div.classList.add('bar-left');
+    if (row > 0 && State.getBar(col, row - 1, 'bottom')) div.classList.add('bar-top');
+
+
     // Conflict marker (set externally by Words.detectConflicts)
     if (data._conflict) {
       div.classList.add('conflict');
@@ -125,6 +144,27 @@ const Grid = (() => {
 
     // ── Interactions ──────────────────────────────────────────────────────
     div.addEventListener('click', (e) => {
+      if (barModeActive) {
+        const rect = div.getBoundingClientRect();
+        const x = e.clientX - rect.left, y = e.clientY - rect.top;
+        const w = rect.width, h = rect.height;
+        const distLeft = x, distRight = w - x, distTop = y, distBottom = h - y;
+        const minDist = Math.min(distLeft, distRight, distTop, distBottom);
+        let side, targetCol = col, targetRow = row;
+        if (minDist === distRight) {
+          side = 'right';
+        } else if (minDist === distLeft) {
+          side = 'right'; targetCol = col - 1;
+        } else if (minDist === distBottom) {
+          side = 'bottom';
+        } else {
+          side = 'bottom'; targetRow = row - 1;
+        }
+        if (targetCol >= 0 && targetRow >= 0 && onCellBarClick) {
+          onCellBarClick(targetCol, targetRow, side);
+        }
+        return;
+      }
       if (arrowModeActive) {
         if (onCellArrowClick) onCellArrowClick(col, row, e.clientX, e.clientY);
         return;
@@ -134,15 +174,14 @@ const Grid = (() => {
     div.addEventListener('contextmenu', (e) => {
       e.preventDefault();
       if (arrowModeActive) return;
+      if (barModeActive) return;   // ADDED
       toggleBlocked(col, row);
     });
 
     div.addEventListener('dblclick', () => {
       if (arrowModeActive) return;
+      if (barModeActive) return;   // ADDED
       const cur = State.getCell(col, row);
-      // Double-clicking an empty cell starts a new word with its first letter
-      // here. (Hint cells are now derived from a word's hintSide, so they're
-      // not directly editable targets themselves.)
       if (cur.state === 'empty' && onEmptyCellDblClick) {
         onEmptyCellDblClick(col, row);
       }
@@ -186,6 +225,8 @@ const Grid = (() => {
     render,
     setArrowMode,
     setArrowClickHandler,
+    setBarMode,             // ADDED
+    setBarClickHandler,     // ADDED
     setEmptyCellDblClickHandler,
     renderArrowSVG,
     REFERENCE_CELL_PX,
