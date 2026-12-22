@@ -16,7 +16,7 @@ const State = (() => {
       letterFontSize: 18,
       fontFamily:     "'Helvetica Neue', sans-serif",
       blockedColor:   '#b0b0b0',
-      hintBg:         '#d4d4d4',
+      hintBg:         '#f2f2f2',
       hintColor:      '#222222',
       lineColor:      '#333333',
       letterColor:    '#1a1a2e',
@@ -128,7 +128,7 @@ const State = (() => {
       width:    _state.width,
       height:   _state.height,
       settings: { ..._state.settings },
-      cells:    { ..._state.cells },
+      cells:    { ..._state.cells },    // This stores some unnecessary data and should be fixed
       arrows:   { ..._state.arrows },
       bars:     { ..._state.bars },     // ADDED
       words:    _state.words.map(w => ({ ...w })),
