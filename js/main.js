@@ -33,11 +33,13 @@
             hintSide: "up",
         });
     }
+    Panel.init(); // before the first render, so the grid scales correctly
     Grid.render();
     Words.renderList();
     Arrows.init();
     Edges.init(); // ADDED
-    UI.init();
+    UI.init(); // also wires the tutorial's close button and backdrop
+    Tutorial.init();
     Serialiser.enableAutosave();
 
     // Re-render grid (for scaling) on window resize.

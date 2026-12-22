@@ -1,7 +1,7 @@
 "use strict";
 
 // Bump this on EVERY deploy, otherwise users keep the old cached files.
-const VERSION = "v1";
+const VERSION = "v2";
 const PREFIX = "vibecrosswords-";
 const CACHE = PREFIX + VERSION;
 
@@ -19,6 +19,8 @@ const ASSETS = [
     "./js/pdf.js",
     "./js/serialiser.js",
     "./js/ui.js",
+    "./js/panel.js",
+    "./js/tutorial.js",
     "./js/main.js",
     "./js/pwa.js",
     "./icons/icon.svg",

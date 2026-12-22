@@ -27,6 +27,7 @@
         <input type="file" id="file-load" accept=".json" style="display:none" />
       </label>
       <button id="btn-export" class="btn btn-primary" title="Export to PDF">📄 Export PDF</button>
+      <button id="btn-help" class="btn btn-ghost" title="How to use VibeCrosswords">? Help</button>
     </div>
   </header>
 
@@ -43,7 +44,8 @@
         </div>
       </div>
     </section>
-
+    <div id="panel-resizer" class="panel-resizer" role="separator" aria-orientation="vertical"
+      title="Drag to resize, double-click to reset"></div>
     <!-- WORD PANEL -->
     <aside class="word-panel">
       <div class="word-panel-header">
@@ -183,8 +185,26 @@
     </div>
   </div>
 
+  <!-- TUTORIAL MODAL -->
+  <div id="modal-tutorial" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="tut-title"></h3>
+        <button class="modal-close">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="tut-text" class="tut-text"></p>
+      </div>
+      <div class="modal-footer">
+        <span id="tut-count" class="tut-count"></span>
+        <button id="tut-back" class="btn btn-ghost">Back</button>
+        <button id="tut-next" class="btn btn-primary">Next</button>
+      </div>
+    </div>
+  </div>
+
   <!-- STATUS TOAST -->
-  <div id="toast" class="toast hidden"></div>
 
   <!-- SCRIPTS (order matters) -->
   <script src="vendor/jspdf.umd.min.js"></script>
@@ -196,6 +216,8 @@
   <script src="js/pdf.js"></script>
   <script src="js/serialiser.js"></script>
   <script src="js/ui.js"></script>
+  <script src="js/panel.js"></script>
+  <script src="js/tutorial.js"></script>
   <script src="js/main.js"></script>
   <script src="js/pwa.js"></script>
 </body>

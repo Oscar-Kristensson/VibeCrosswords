@@ -603,3 +603,35 @@ body.bar-mode .crossword-grid .cell {
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: #ccc; border-radius: 3px; }
 ::-webkit-scrollbar-thumb:hover { background: #aaa; }
+
+/* ─── Resizable sidebar ─────────────────────────────────── */
+.word-panel { flex-shrink: 0; }
+
+.grid-section { justify-content: safe center; }
+
+.panel-resizer {
+  width: 6px;
+  flex-shrink: 0;
+  cursor: col-resize;
+  background: #ddd;
+  touch-action: none;
+  transition: background .15s;
+}
+.panel-resizer:hover,
+body.resizing .panel-resizer { background: var(--c-accent2); }
+
+body.resizing { cursor: col-resize; user-select: none; }
+
+/* ─── Tutorial ──────────────────────────────────────────── */
+.tut-text {
+  font-size: .9rem;
+  line-height: 1.5;
+  min-height: 7em;
+}
+.tut-count {
+  margin-right: auto;
+  align-self: center;
+  font-size: .78rem;
+  color: var(--c-muted);
+}
+.btn:disabled { opacity: .4; cursor: default; }
