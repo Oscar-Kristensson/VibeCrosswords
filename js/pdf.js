@@ -114,9 +114,8 @@ const PDFExport = (() => {
                     );
                 }
 
-                // Arrow
-                const arrow = State.getArrow(c, r);
-                if (arrow) {
+                // Arrows
+                for (const arrow of State.getArrows(c, r)) {
                     drawArrow(doc, x, y, cell, arrow, lineRGB);
                 }
             }

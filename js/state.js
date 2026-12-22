@@ -76,16 +76,40 @@ const State = (() => {
         delete _state.cells[`${col},${row}`];
     }
 
-    function getArrow(col, row) {
-        return _state.arrows[`${col},${row}`] || null;
+    function getArrow(col, row, anchor) {
+        const arrow = _state.arrows[`${col},${row}`]?.[anchor];
+        return arrow ? { ...arrow, anchor } : null;
     }
 
-    function setArrow(col, row, arrow) {
-        if (arrow) {
-            _state.arrows[`${col},${row}`] = arrow;
-        } else {
-            delete _state.arrows[`${col},${row}`];
+    function getArrows(col, row) {
+        return Object.entries(_state.arrows[`${col},${row}`] || {}).map(
+            ([anchor, arrow]) => ({ ...arrow, anchor }),
+        );
+    }
+
+    // Pass null as arrow to remove the arrow in that corner.
+    function setArrow(col, row, anchor, arrow) {
+        const key = `${col},${row}`;
+        const corners = _state.arrows[key] || {};
+        if (arrow) corners[anchor] = arrow;
+        else delete corners[anchor];
+
+        if (Object.keys(corners).length) _state.arrows[key] = corners;
+        else delete _state.arrows[key];
+    }
+
+    // Converts the old one-arrow-per-cell format ({ anchor, direction }).
+    function migrateArrows(arrows) {
+        const result = {};
+        for (const [key, value] of Object.entries(arrows)) {
+            if (value.anchor) {
+                const { anchor, ...arrow } = value;
+                result[key] = { [anchor]: arrow };
+            } else {
+                result[key] = value;
+            }
         }
+        return result;
     }
 
     function getBar(col, row, side) {
@@ -126,7 +150,7 @@ const State = (() => {
     function toJSON() {
         return JSON.stringify(
             {
-                version: 4, // CHANGED from 3
+                version: 5,
                 width: _state.width,
                 height: _state.height,
                 settings: { ..._state.settings },
@@ -155,7 +179,7 @@ const State = (() => {
         _state.width = d.width || 12;
         _state.height = d.height || 12;
         _state.settings = { ..._state.settings, ...(d.settings || {}) };
-        _state.arrows = d.arrows || {};
+        _state.arrows = migrateArrows(d.arrows || {});
         _state.bars = d.bars || {}; // ADDED — defaults to empty for old files
         _state.words = (d.words || []).map((w) => ({ ...w }));
         _state._nextId = d._nextId || _state.words.length + 1;
@@ -214,6 +238,7 @@ const State = (() => {
         setCell,
         clearCell,
         getArrow,
+        getArrows,
         setArrow,
         getBar,
         setBar,

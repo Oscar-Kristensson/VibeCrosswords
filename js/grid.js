@@ -134,9 +134,8 @@ const Grid = (() => {
             div.appendChild(letterSpan);
         }
 
-        // Arrow overlay
-        const arrow = State.getArrow(col, row);
-        if (arrow) {
+        // Arrow overlays (up to one per corner)
+        for (const arrow of State.getArrows(col, row)) {
             div.appendChild(renderArrowSVG(arrow));
         }
 

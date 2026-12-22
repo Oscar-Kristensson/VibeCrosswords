@@ -61,6 +61,13 @@ const Words = (() => {
         down: "BL",
     };
 
+    // Corners to try, in order, when the preferred one is taken.
+    const FALLBACK_ANCHORS = {
+        TL: ["TR", "BL", "BR"],
+        TR: ["TL", "BR", "BL"],
+        BL: ["BR", "TL", "TR"],
+    };
+
     function defaultHintSide(direction) {
         return direction === "across" ? "left" : "up";
     }
@@ -83,14 +90,18 @@ const Words = (() => {
             }
         }
 
-        // 1b. Clear previously auto-placed arrows (tracked separately from manual ones).
-        for (const key of Object.keys(State.arrows)) {
-            if (State.arrows[key]._auto) {
-                delete State.arrows[key];
+        // 1b. Clear previously auto-placed arrows.
+        for (const [key, corners] of Object.entries(State.arrows)) {
+            for (const [anchor, arrow] of Object.entries(corners)) {
+                if (arrow._auto) delete corners[anchor];
             }
+            if (!Object.keys(corners).length) delete State.arrows[key];
         }
 
-        // 2. Place each word's hint cell, letter cells, and auto arrow.
+        // Cells with manual arrows get no auto arrows.
+        const manualCells = new Set(Object.keys(State.arrows));
+
+        // 2. Place each word's hint cell and letter cells.
         for (const w of State.words) {
             if (!w.word) continue;
             const dx = w.direction === "across" ? 1 : 0;
@@ -100,7 +111,6 @@ const Words = (() => {
                 HINT_OFFSET[hintSide] ||
                 HINT_OFFSET[defaultHintSide(w.direction)];
 
-            // Hint cell sits one cell away from the first letter, on the chosen side.
             const hintCol = w.col + offset.dc;
             const hintRow = w.row + offset.dr;
             if (
@@ -115,36 +125,38 @@ const Words = (() => {
                 });
             }
 
-            // Letter cells, starting at the word's own coordinate.
             for (let i = 0; i < w.word.length; i++) {
                 const c = w.col + dx * i;
                 const r = w.row + dy * i;
                 if (c < 0 || c >= State.width || r < 0 || r >= State.height)
                     continue;
-                const letter = w.word[i];
-                State.setCell(c, r, { state: "letter", letter });
-            }
-
-            // Auto arrow on the first-letter cell, pointing in the word's direction,
-            // anchored to the corner facing the hint. Skipped if a manual arrow
-            // already occupies that cell (manual placement takes precedence).
-            const arrowKey = `${w.col},${w.row}`;
-            const manualArrow =
-                State.arrows[arrowKey] && !State.arrows[arrowKey]._auto;
-            if (!manualArrow) {
-                const anchor = HINT_SIDE_TO_ANCHOR[hintSide] || "TL";
-                State.setArrow(w.col, w.row, {
-                    anchor,
-                    direction: w.direction === "across" ? "right" : "down",
-                    _auto: true,
-                });
+                State.setCell(c, r, { state: "letter", letter: w.word[i] });
             }
         }
 
-        detectConflicts();
-        Grid.render(); // always redraw the whole grid to reflect the new state
-    }
+        // 3. Place auto arrows. Words with the hint above go last,
+        // so they are the ones that move if two words want the same corner.
+        const isUp = (w) =>
+            (w.hintSide || defaultHintSide(w.direction)) === "up";
+        const ordered = [...State.words].sort((a, b) => isUp(a) - isUp(b));
 
+        for (const w of ordered) {
+            if (!w.word || manualCells.has(`${w.col},${w.row}`)) continue;
+            const hintSide = w.hintSide || defaultHintSide(w.direction);
+            const preferred = HINT_SIDE_TO_ANCHOR[hintSide] || "TL";
+            const anchor = [preferred, ...FALLBACK_ANCHORS[preferred]].find(
+                (a) => !State.getArrow(w.col, w.row, a),
+            );
+            if (!anchor) continue;
+            State.setArrow(w.col, w.row, anchor, {
+                direction: w.direction === "across" ? "right" : "down",
+                _auto: true,
+            });
+        }
+
+        detectConflicts();
+        Grid.render();
+    }
     /**
      * Marks cells with `_conflict: true` if two different letters were
      * written to the same coordinate by different words. Also flags the
