@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>VibeCrosswords</title>
   <link rel="stylesheet" href="css/styles.css" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#1a1a2e" />
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
 </head>
 <body>
 
@@ -17,6 +21,7 @@
       <button id="btn-bar-mode" class="btn btn-ghost" title="Mark word-ending bars">▊ Bars</button>
       <div class="toolbar-sep"></div>
       <button id="btn-save" class="btn btn-ghost" title="Save crossword as JSON">💾 Save</button>
+      <button id="btn-new" class="btn btn-ghost" title="Start a new crossword">✚ New</button>
       <label class="btn btn-ghost" title="Load crossword from JSON">
         📂 Load
         <input type="file" id="file-load" accept=".json" style="display:none" />
@@ -192,5 +197,6 @@
   <script src="js/serialiser.js"></script>
   <script src="js/ui.js"></script>
   <script src="js/main.js"></script>
+  <script src="js/pwa.js"></script>
 </body>
 </html>
